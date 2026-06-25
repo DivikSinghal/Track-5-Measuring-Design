@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://track5.local/schemas/track5.input.schema.json",
+  "title": "Track 5 — Per-ticket input feed (Standard v1.0)",
+  "description": "The fixed input contract connecting Tracks 1-4 to Track 5. One record per JIRA ticket. Field names are stable and case-sensitive (README §3). This schema is the DOCUMENTED contract; runtime enforcement (including the cross-field and approved-gate rules that JSON Schema cannot express declaratively) lives in src/engine/validation.ts and MUST stay in lock-step with this file. Loosely-typed raw input (string/number/boolean variants, JIRA aliases) is coerced by validateInputRecord() BEFORE it is checked against the shape this schema describes — i.e. this schema describes the NORMALIZED record.",
+  "type": "object",
+  "required": ["ticket_id", "uxer_id", "suite", "sprint", "track3"],
+  "$comment": "Cross-field arithmetic constraints CANNOT be expressed in Draft 2020-12 between sibling numeric properties: (1) track3.compliant_elements + track3.drift_elements <= track3.total_elements; (2) track3.reused_components + track3.custom_components <= track3.total_components (enforced only when total_components > 0, matching the reference validator). The approved-gate rule (only status === 'approved' records count toward published metrics) is also a runtime concern, not a structural one. All three are enforced in validateInputRecord(); see that module for the canonical error strings.",
+  "properties": {
+    "ticket_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "JIRA ticket key, e.g. 'UX-5300'. Mandatory and non-empty."
+    },
+    "uxer_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable UXer identifier (e.g. 'u1') or a slug derived from the assignee name. Mandatory; the normalizer falls back to 'unknown' only when nothing is supplied."
+    },
+    "uxer_name": {
+      "type": "string",
+      "description": "Display name. Optional; defaults to uxer_id when absent."
+    },
+    "uxer_role": {
+      "type": "string",
+      "description": "One of the known roles; the normalizer coerces unknown roles to 'Mid UXer'."
+    },
+    "suite": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Product suite the ticket belongs to (e.g. 'Commerce Suite'). Mandatory."
+    },
+    "sprint": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Sprint label, e.g. '2026-S12'. Mandatory; the normalizer defaults to the current sprint when absent in raw input."
+    },
+    "type": {
+      "type": "string",
+      "description": "Ticket type (Feature | Enhancement | Bug | Design Debt). Optional; normalizer defaults to 'Feature'."
+    },
+    "standard_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Pins the metric Standard this record was authored against. Always set to STD ('1.0') by the normalizer."
+    },
+    "status": {
+      "type": "string",
+      "description": "Approval status. Only records with status === 'approved' count toward published metrics (README §3, the human-in-the-loop gate). The normalizer defaults absent status to 'approved'.",
+      "default": "approved"
+    },
+    "approved_by": { "type": "string" },
+    "approved_at": { "type": "string" },
+    "evidence": {
+      "type": "object",
+      "description": "Captured links and notes (not parsed file contents — see README §7).",
+      "properties": {
+        "research_link": { "type": "string" },
+        "figma_link": { "type": "string" },
+        "notes": { "type": "string" },
+        "source": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "track1": {
+      "type": "object",
+      "description": "Track 1 (Research) booleans. Required research artifacts gate M-RCV.",
+      "required": ["context_synthesis", "persona", "user_goals", "competitive"],
+      "properties": {
+        "context_synthesis": { "type": "boolean" },
+        "persona": { "type": "boolean" },
+        "user_goals": { "type": "boolean" },
+        "competitive": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "track2": {
+      "type": "object",
+      "description": "Track 2 (Ideation) signals.",
+      "required": ["ia_updated", "journeys_generated", "lowfi_explored"],
+      "properties": {
+        "ia_updated": { "type": "boolean" },
+        "journeys_generated": { "type": "integer", "minimum": 0 },
+        "lowfi_explored": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "track3": {
+      "type": "object",
+      "description": "Track 3 (Detailed Design) counts. MANDATORY block — the source of M-DSC/M-DRF/M-REU. total_elements must be > 0 (a zero-element ticket cannot be scored).",
+      "required": [
+        "total_elements",
+        "compliant_elements",
+        "drift_elements",
+        "total_components",
+        "reused_components",
+        "custom_components",
+        "ds_gaps_detected"
+      ],
+      "properties": {
+        "total_elements": { "type": "integer", "exclusiveMinimum": 0, "description": "Must be > 0; validateRecord rejects 'total_elements is 0'." },
+        "compliant_elements": { "type": "integer", "minimum": 0 },
+        "drift_elements": { "type": "integer", "minimum": 0 },
+        "total_components": { "type": "integer", "minimum": 0 },
+        "reused_components": { "type": "integer", "minimum": 0 },
+        "custom_components": { "type": "integer", "minimum": 0 },
+        "ds_gaps_detected": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "track4": {
+      "type": "object",
+      "description": "Track 4 (Design-to-Code) signals. Required by the reference validator (missing Track 4 is an error).",
+      "required": [
+        "design_code_correlation",
+        "feasibility_validated",
+        "churn_events",
+        "ds_tickets_raised_early",
+        "ds_tickets_raised_late"
+      ],
+      "properties": {
+        "design_code_correlation": { "type": "number", "minimum": 0, "maximum": 1, "description": "Figma-code mapping fidelity, 0..1. Feeds M-CORR." },
+        "feasibility_validated": { "type": "boolean" },
+        "churn_events": { "type": "integer", "minimum": 0 },
+        "ds_tickets_raised_early": { "type": "integer", "minimum": 0 },
+        "ds_tickets_raised_late": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Track 5 — Measuring Design — Project Structure and Metrics Reference</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 16mm 18mm 16mm;
+    @bottom-center { content: counter(page); }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1f2733;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    margin: 0;
+  }
+  h1, h2, h3, h4 { color: #0f2742; line-height: 1.25; margin: 0 0 6px; }
+  h2 {
+    font-size: 16pt;
+    border-bottom: 2px solid #2563a6;
+    padding-bottom: 4px;
+    margin-top: 26px;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 12.5pt; margin-top: 18px; color: #1d4e89; page-break-after: avoid; }
+  h4 { font-size: 11pt; margin-top: 12px; color: #2c3e50; page-break-after: avoid; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  code, .mono {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 9.3pt;
+    background: #eef2f7;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #143a5e;
+  }
+  pre {
+    background: #0f2742;
+    color: #e7eef6;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 9.2pt;
+    line-height: 1.45;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 8px 0 14px;
+    font-size: 9.2pt;
+    page-break-inside: auto;
+  }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  th, td {
+    border: 1px solid #c4d0de;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #2563a6; color: #fff; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #f3f7fb; }
+  .tag {
+    display: inline-block;
+    font-size: 8.2pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 10px;
+    color: #fff;
+    vertical-align: middle;
+  }
+  .up { background: #2e7d32; }
+  .down { background: #c62828; }
+  .neutral { background: #6b7280; }
+  .green { background: #2e7d32; color:#fff; }
+  .amber { background: #c47f00; color:#fff; }
+  .red { background: #c62828; color:#fff; }
+  .callout {
+    border-left: 4px solid #2563a6;
+    background: #eef4fb;
+    padding: 8px 12px;
+    margin: 10px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .warn {
+    border-left: 4px solid #c47f00;
+    background: #fbf4e6;
+    padding: 8px 12px;
+    margin: 10px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .cover {
+    height: 247mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    page-break-after: always;
+  }
+  .cover .kicker { color:#2563a6; font-weight:700; letter-spacing:2px; font-size:11pt; text-transform:uppercase; }
+  .cover h1 { font-size: 30pt; margin: 12px 0 8px; }
+  .cover .sub { font-size: 14pt; color:#4a5a6a; margin-bottom: 28px; }
+  .cover .meta { font-size: 10pt; color:#4a5a6a; border-top:1px solid #c4d0de; padding-top:14px; }
+  .cover .meta div { margin-bottom: 4px; }
+  .toc { page-break-after: always; }
+  .toc ol { padding-left: 22px; }
+  .toc li { margin-bottom: 5px; font-size: 10.5pt; }
+  .small { font-size: 9pt; color:#52606d; }
+  .nowrap { white-space: nowrap; }
+  .section { page-break-before: always; }
+  .flowbox {
+    border:1px solid #c4d0de; border-radius:6px; padding:8px 10px; margin:4px 0;
+    background:#f7fafd;
+  }
+  .legend span { margin-right: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+  <div class="kicker">Enterprise Artificial-Intelligence-Assisted User-Experience Workbench</div>
+  <h1>Track 5 — Measuring Design</h1>
+  <div class="sub">Project Structure and Metrics Reference — Complete Technical Specification</div>
+  <p style="font-size:11pt; color:#3a4a5a; max-width:150mm;">
+    Track 5 is the measurement-and-reporting layer of the workbench. It consumes the outputs of
+    Track 1 (Research), Track 2 (Ideation), Track 3 (Detailed Design) and Track 4 (Design-to-Code)
+    and converts them into comparable, repeatable, deterministic metrics and reports. This document
+    describes the full system structure, every metric, and exactly which data is sourced from which
+    track and how each item feeds the metrics.
+  </p>
+  <div class="meta">
+    <div><strong>Metric Standard version:</strong> 1.0 (ratified 25 June 2026)</div>
+    <div><strong>Document generated:</strong> 25 June 2026</div>
+    <div><strong>Governing principles:</strong> Determinism &middot; Human-in-the-loop approval</div>
+    <div><strong>Primary deliverable:</strong> Unified Workbench (single React application)</div>
+  </div>
+</div>
+
+<!-- ============================ TOC ============================ -->
+<div class="toc">
+  <h2 style="border:none; margin-top:0;">Table of Contents</h2>
+  <ol>
+    <li>Purpose and Governing Principles</li>
+    <li>The Four Source Tracks — What Each Produces</li>
+    <li>System Architecture — The Agent Pipeline</li>
+    <li>The Data Contract (Input and Output)</li>
+    <li>Per-Track Data Dictionary — Every Field, Its Source and Its Use</li>
+    <li>The Metric Catalogue — Full Definitions</li>
+    <li>The User-Experience Maturity Index (Composite Metric)</li>
+    <li>Data-to-Metric Traceability — Which Track Feeds Which Metric</li>
+    <li>Red / Amber / Green Banding and Governance Flags</li>
+    <li>Roll-Up Methodology (Ticket to Designer to Suite to Organisation)</li>
+    <li>Input Validation Rules and the Approved-Only Gate</li>
+    <li>The Unified Workbench Application Structure</li>
+    <li>Sensitivity Analysis and Standard Ratification</li>
+    <li>Known Limitations and Open Items</li>
+    <li>Glossary — Full Expansion of Every Term</li>
+  </ol>
+</div>
+
+<!-- ============================ 1 ============================ -->
+<h2>1. Purpose and Governing Principles</h2>
+<p>
+  Track 5 is the measurement-and-reporting layer of the enterprise Artificial-Intelligence-assisted
+  User-Experience Workbench. Tracks 1 through 4 each produce their own outputs per work ticket in the
+  issue tracker. Track 5 <strong>consumes</strong> those outputs and turns them into comparable,
+  repeatable metrics and reports. It does not generate research, design, or code of its own — it
+  aggregates, scores, and narrates over what the other tracks produced.
+</p>
+<p>Two principles govern every part of the system:</p>
+<ul>
+  <li>
+    <strong>Determinism.</strong> Every number is produced by a fixed calculation engine written as
+    plain code, never by a large language model. Identical inputs always produce identical results,
+    so every figure is auditable and reproducible. The engine uses no current-date function and no
+    random-number source other than a fixed seed, guaranteeing byte-for-byte stable output.
+  </li>
+  <li>
+    <strong>Human-in-the-loop approval.</strong> Artificial intelligence drafts and computes; people
+    validate and approve. Only work tickets whose status is <span class="mono">approved</span> count
+    toward published metrics.
+  </li>
+</ul>
+<div class="callout">
+  <strong>The determinism boundary.</strong> The metric engine is plain, testable code. Large
+  language model agents orchestrate the flow, ingest data, narrate the results, and classify
+  recurring gaps — but they <strong>never</strong> compute or alter a metric value. In the user
+  interface, the "Rewrite with Artificial Intelligence" feature narrates over the fixed numbers and
+  is forbidden from changing any number.
+</div>
+
+<!-- ============================ 2 ============================ -->
+<h2>2. The Four Source Tracks — What Each Produces</h2>
+<p>
+  Track 5 draws its raw data from four upstream tracks plus the issue tracker. Each track contributes
+  a distinct block of fields to every work ticket. The table below states, in full, what each track
+  measures and supplies.
+</p>
+<table>
+  <thead>
+    <tr><th style="width:16%">Track</th><th style="width:26%">Discipline</th><th>What it contributes to Track 5</th><th style="width:20%">Real-world data origin</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Track 1</strong></td>
+      <td>Research</td>
+      <td>Four research-completion booleans: context synthesis, persona, user goals, and competitive analysis. These gate the Research-Coverage metric and contribute to the Ticket-Coverage metric.</td>
+      <td>Issue tracker (auto-fetch through the Atlassian connector via the Anthropic Application Programming Interface)</td>
+    </tr>
+    <tr>
+      <td><strong>Track 2</strong></td>
+      <td>Ideation</td>
+      <td>Three ideation signals: information-architecture updated, number of journeys generated, and whether low-fidelity exploration was performed. These contribute to the Ticket-Coverage metric.</td>
+      <td>Issue tracker / manual entry</td>
+    </tr>
+    <tr>
+      <td><strong>Track 3</strong></td>
+      <td>Detailed Design</td>
+      <td>Seven design counts: total elements, compliant elements, drift elements, total components, reused components, custom components, and detected design-system gaps. This is the <strong>mandatory</strong> block and the source of Design-System Compliance, Design Drift, Component Reuse, and part of Design Debt.</td>
+      <td>Design tool (Figma) — see limitation note</td>
+    </tr>
+    <tr>
+      <td><strong>Track 4</strong></td>
+      <td>Design-to-Code</td>
+      <td>Five engineering-handoff signals: design-to-code correlation, feasibility validated, churn events, design-system tickets raised early, and design-system tickets raised late. Source of Design-to-Code Correlation, Churn, and part of Ticket Coverage and Design Debt.</td>
+      <td>Design tool and engineering hand-off (Figma / repository)</td>
+    </tr>
+    <tr>
+      <td><strong>Issue tracker</strong></td>
+      <td>Delivery administration</td>
+      <td>Ticket identity, the assigned designer, the product suite, the sprint, the ticket type, the standard version, and the approval status. Source of Delivery Velocity and the approved-only gate.</td>
+      <td>Atlassian issue tracker</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============================ 3 ============================ -->
+<h2>3. System Architecture — The Agent Pipeline</h2>
+<p>
+  The architecture enforces a hard separation between deterministic calculation and
+  language-model orchestration. The metric engine is plain code; language-model agents only
+  orchestrate, ingest, narrate, and classify. The stages run in the following order.
+</p>
+<div class="flowbox"><strong>1. Ingestion agent</strong> — uses the Model Context Protocol to pull the issue tracker plus Track 1 to Track 4 outputs into the input contract. (Language-model orchestration.)</div>
+<div class="flowbox"><strong>2. Validation</strong> — deterministic schema check plus the approved-only gate; bad records are quarantined with reasons.</div>
+<div class="flowbox"><strong>3. Metric engine</strong> — deterministic. This is the trust anchor; every published number originates here.</div>
+<div class="flowbox"><strong>4. Report and gap agents</strong> — language-model agents narrate over the fixed numbers and cluster recurring gaps. They never change a number.</div>
+<div class="flowbox"><strong>5. Governance and approval</strong> — Red / Amber / Green flags, escalation, and human-in-the-loop sign-off.</div>
+<div class="flowbox"><strong>6. Publish</strong> — approved figures become the dashboard and reports.</div>
+<div class="flowbox"><strong>7. Learning loop</strong> — write-back of design-system-enhancement tickets, gaps, and training needs to the other tracks, only on approval.</div>
+<p class="small">
+  Reference implementation: the pipeline is framework-agnostic (compatible with LangGraph, the
+  Anthropic Agent Software Development Kit, or CrewAI). The deterministic core runs offline; the
+  language-model and Model-Context-Protocol calls are marked as integration points. Narrative
+  generation uses the model identified as <span class="mono">claude-sonnet-4-6</span>; gap
+  classification uses <span class="mono">claude-haiku-4-5</span>.
+</p>
+
+<!-- ============================ 4 ============================ -->
+<h2 class="section">4. The Data Contract (Input and Output)</h2>
+<p>
+  The data contract is the fixed structure connecting Tracks 1 through 4 to Track 5. Field names are
+  stable and case-sensitive.
+</p>
+
+<h3>4.1 Input — the per-ticket feed</h3>
+<p>One record is supplied per work ticket. The top-level identity and administration fields are:</p>
+<ul>
+  <li><span class="mono">ticket_id</span> — the issue key, for example <span class="mono">UX-5300</span>.</li>
+  <li><span class="mono">uxer_id</span> — the stable identifier of the User-Experience designer.</li>
+  <li><span class="mono">suite</span> — the product suite the ticket belongs to.</li>
+  <li><span class="mono">sprint</span> — the sprint label, for example <span class="mono">2026-S12</span>.</li>
+  <li><span class="mono">standard_version</span> — the metric-standard version the record was authored against (pinned to <span class="mono">1.0</span>).</li>
+  <li><span class="mono">status</span> — approval status; only <span class="mono">approved</span> records count.</li>
+</ul>
+<p>The record then carries one nested block per track:</p>
+<ul>
+  <li><span class="mono">track1</span> { context_synthesis, persona, user_goals, competitive }</li>
+  <li><span class="mono">track2</span> { ia_updated, journeys_generated, lowfi_explored }</li>
+  <li><span class="mono">track3</span> { total_elements, compliant_elements, drift_elements, total_components, reused_components, custom_components, ds_gaps_detected }</li>
+  <li><span class="mono">track4</span> { design_code_correlation, feasibility_validated, churn_events, ds_tickets_raised_early, ds_tickets_raised_late }</li>
+</ul>
+<p>
+  <strong>Mandatory fields:</strong> <span class="mono">ticket_id</span>, <span class="mono">uxer_id</span>,
+  <span class="mono">suite</span>, <span class="mono">sprint</span>, and the entire
+  <span class="mono">track3</span> block. <strong>Arithmetic constraints:</strong> compliant elements
+  plus drift elements must not exceed total elements; reused components plus custom components must not
+  exceed total components. Only records whose status is <span class="mono">approved</span> are counted.
+</p>
+
+<h3>4.2 Output — the computed record</h3>
+<p>
+  The computed record exists at four scopes: ticket, designer, suite, and organisation. Each record
+  carries:
+</p>
+<ul>
+  <li><span class="mono">scope</span> and <span class="mono">scope_id</span> — the aggregation level and the identifier of the scoped entity.</li>
+  <li><span class="mono">metrics</span> — the full map of metric values (all identifiers beginning with the prefix M-).</li>
+  <li><span class="mono">rag</span> — the per-metric Red / Amber / Green classification.</li>
+  <li><span class="mono">flags</span> — governance flags raised for the record (free text).</li>
+  <li><span class="mono">tickets_counted</span> — the number of approved tickets that contributed.</li>
+  <li><span class="mono">provenance</span> — the audit trail: engine identifier, weight-set version, and data source.</li>
+</ul>
+<p>This computed record is exactly what the dashboard renders and what the export produces.</p>
+
+<!-- ============================ 5 ============================ -->
+<h2 class="section">5. Per-Track Data Dictionary — Every Field, Its Source and Its Use</h2>
+<p>
+  This is the complete field-by-field dictionary. For each field it states the originating track, the
+  data type, the meaning, and precisely which metric or metrics consume it.
+</p>
+
+<h3>5.1 Track 1 (Research) fields</h3>
+<table>
+  <thead><tr><th style="width:24%">Field</th><th style="width:12%">Type</th><th>Meaning</th><th style="width:30%">Used in metric(s)</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">context_synthesis</span></td><td>Boolean</td><td>Whether contextual synthesis of the research was completed.</td><td>Research Coverage (one of four required artifacts); Ticket Coverage gate</td></tr>
+    <tr><td><span class="mono">persona</span></td><td>Boolean</td><td>Whether a persona was produced.</td><td>Research Coverage; Ticket Coverage gate</td></tr>
+    <tr><td><span class="mono">user_goals</span></td><td>Boolean</td><td>Whether user goals were captured.</td><td>Research Coverage; Ticket Coverage gate</td></tr>
+    <tr><td><span class="mono">competitive</span></td><td>Boolean</td><td>Whether competitive analysis was performed.</td><td>Research Coverage; Ticket Coverage gate</td></tr>
+  </tbody>
+</table>
+<p class="small">
+  Research Coverage is scored 100 only when all four booleans are true, otherwise 0. The same
+  all-four requirement forms the research portion of the Ticket-Coverage completeness gate.
+</p>
+
+<h3>5.2 Track 2 (Ideation) fields</h3>
+<table>
+  <thead><tr><th style="width:24%">Field</th><th style="width:12%">Type</th><th>Meaning</th><th style="width:30%">Used in metric(s)</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">ia_updated</span></td><td>Boolean</td><td>Whether the information architecture was updated.</td><td>Ticket Coverage gate (information-architecture-or-journeys condition)</td></tr>
+    <tr><td><span class="mono">journeys_generated</span></td><td>Integer</td><td>Number of user journeys generated.</td><td>Ticket Coverage gate (information-architecture-or-journeys condition)</td></tr>
+    <tr><td><span class="mono">lowfi_explored</span></td><td>Boolean</td><td>Whether low-fidelity exploration was performed.</td><td>Captured for completeness; not directly scored</td></tr>
+  </tbody>
+</table>
+
+<h3>5.3 Track 3 (Detailed Design) fields — the mandatory block</h3>
+<table>
+  <thead><tr><th style="width:24%">Field</th><th style="width:12%">Type</th><th>Meaning</th><th style="width:30%">Used in metric(s)</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">total_elements</span></td><td>Integer &gt; 0</td><td>Total design elements on the ticket.</td><td>Denominator of Design-System Compliance and Design Drift</td></tr>
+    <tr><td><span class="mono">compliant_elements</span></td><td>Integer</td><td>Elements that comply with the design system.</td><td>Numerator of Design-System Compliance</td></tr>
+    <tr><td><span class="mono">drift_elements</span></td><td>Integer</td><td>Elements that have drifted from the design system.</td><td>Numerator of Design Drift; addend in Design Debt</td></tr>
+    <tr><td><span class="mono">total_components</span></td><td>Integer</td><td>Total components used.</td><td>Denominator of Component Reuse</td></tr>
+    <tr><td><span class="mono">reused_components</span></td><td>Integer</td><td>Components reused from the design system.</td><td>Numerator of Component Reuse</td></tr>
+    <tr><td><span class="mono">custom_components</span></td><td>Integer</td><td>Bespoke components built for the ticket.</td><td>Addend in Design Debt</td></tr>
+    <tr><td><span class="mono">ds_gaps_detected</span></td><td>Integer</td><td>Open design-system gaps detected.</td><td>Addend in Design Debt</td></tr>
+  </tbody>
+</table>
+
+<h3>5.4 Track 4 (Design-to-Code) fields</h3>
+<table>
+  <thead><tr><th style="width:24%">Field</th><th style="width:12%">Type</th><th>Meaning</th><th style="width:30%">Used in metric(s)</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">design_code_correlation</span></td><td>Number 0–1</td><td>Fidelity of the mapping between design and the implemented code.</td><td>Design-to-Code Correlation</td></tr>
+    <tr><td><span class="mono">feasibility_validated</span></td><td>Boolean</td><td>Whether engineering feasibility was validated.</td><td>Ticket Coverage gate (final condition)</td></tr>
+    <tr><td><span class="mono">churn_events</span></td><td>Integer</td><td>Number of post-handoff churn events.</td><td>Churn</td></tr>
+    <tr><td><span class="mono">ds_tickets_raised_early</span></td><td>Integer</td><td>Design-system tickets raised early in the cycle.</td><td>Captured for governance context; not directly scored</td></tr>
+    <tr><td><span class="mono">ds_tickets_raised_late</span></td><td>Integer</td><td>Design-system tickets raised late in the cycle.</td><td>Captured for governance context; not directly scored</td></tr>
+  </tbody>
+</table>
+
+<h3>5.5 Issue-tracker administration fields</h3>
+<table>
+  <thead><tr><th style="width:24%">Field</th><th style="width:12%">Type</th><th>Meaning</th><th style="width:30%">Used in metric(s)</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">sprint</span></td><td>String</td><td>The sprint the ticket was delivered in.</td><td>Denominator of Delivery Velocity (tickets per sprint)</td></tr>
+    <tr><td><span class="mono">status</span></td><td>String</td><td>Approval status.</td><td>Approved-only gate — only approved tickets count anywhere</td></tr>
+    <tr><td><span class="mono">suite</span> / <span class="mono">uxer_id</span></td><td>String</td><td>Grouping keys.</td><td>Roll-up grouping (designer, suite, organisation)</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================ 6 ============================ -->
+<h2 class="section">6. The Metric Catalogue — Full Definitions</h2>
+<p>
+  Every metric has a stable identifier. Code references the identifier, never the display label. The
+  "Direction" column indicates whether a higher value (<span class="tag up">higher is better</span>)
+  or a lower value (<span class="tag down">lower is better</span>) is desirable.
+</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width:9%">Identifier</th>
+      <th style="width:16%">Full name</th>
+      <th style="width:30%">Formula</th>
+      <th style="width:14%">Source track(s)</th>
+      <th style="width:10%">Direction</th>
+      <th style="width:11%">Target</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="mono">M-DSC</span></td>
+      <td>Design-System Compliance</td>
+      <td>compliant elements &divide; total elements &times; 100</td>
+      <td>Track 3, Track 4</td>
+      <td><span class="tag up">higher</span></td>
+      <td>at least 80</td>
+    </tr>
+    <tr>
+      <td><span class="mono">M-DRF</span></td>
+      <td>Design Drift</td>
+      <td>drift elements &divide; total elements &times; 100</td>
+      <td>Track 3, Track 4</td>
+      <td><span class="tag down">lower</span></td>
+      <td>at most 12</td>
+    </tr>
+    <tr>
+      <td><span class="mono">M-RCV</span></td>
+      <td>Research Coverage</td>
+      <td>research-complete tickets &divide; total &times; 100 (per ticket: 100 if all four Track 1 artifacts present, else 0)</td>
+      <td>Track 1</td>
+      <td><span class="tag up">higher</span></td>
+      <td>at least 70</td>
+    </tr>
+    <tr>
+      <td><span class="mono">M-TCV</span></td>
+      <td>Ticket Coverage</td>
+      <td>fully-covered tickets &divide; total &times; 100</td>
+      <td>Track 1 to Track 4</td>
+      <td><span class="tag up">higher</span></td>
+      <td>at least 85</td>
+    </tr>
+    <tr>
+      <td><span class="mono">M-REU</span></td>
+      <td>Component Reuse</td>
+      <td>reused components &divide; total components &times; 100</td>
+      <td>Track 3, Track 4</td>
+      <td><span class="tag up">higher</span></td>
+      <td>at least 65</td>
+    </tr>
+    <tr>
+      <td><span class="mono">M-CORR</span></td>
+      <td>Design-to-Code Correlation</td>
+      <td>mean of design-to-code correlation (range 0 to 1)</td>
+      <td>Track 4</td>
+      <td><span class="tag up">higher</span></td>
+      <td>at least 0.85</td>
+    </tr>
+    <tr>
+      <td><span class="mono">M-VEL</span></td>
+      <td>Delivery Velocity</td>
+      <td>completed tickets &divide; sprints</td>
+      <td>Issue tracker</td>
+      <td><span class="tag neutral">baseline*</span></td>
+      <td>against baseline</td>
+    </tr>
+    <tr>
+      <td><span class="mono">M-DBT</span></td>
+      <td>Design Debt</td>
+      <td>custom components + drift elements + open design-system gaps</td>
+      <td>Track 3, Track 4</td>
+      <td><span class="tag down">lower</span></td>
+      <td>trend downward</td>
+    </tr>
+    <tr>
+      <td><span class="mono">M-CHN</span></td>
+      <td>Churn</td>
+      <td>count of churn events</td>
+      <td>Track 4</td>
+      <td><span class="tag down">lower</span></td>
+      <td>trend downward</td>
+    </tr>
+    <tr>
+      <td><span class="mono">M-MAT</span></td>
+      <td>User-Experience Maturity Index</td>
+      <td>weighted composite (see section 7)</td>
+      <td>derived from all</td>
+      <td><span class="tag up">higher</span></td>
+      <td>at least 75</td>
+    </tr>
+  </tbody>
+</table>
+<p class="small">
+  * Delivery Velocity is read against a suite baseline; high velocity combined with low coverage is
+  flagged, not rewarded.
+</p>
+
+<h3>6.1 Per-ticket exact computations</h3>
+<p>At the level of a single ticket the engine computes the following (values rounded as indicated):</p>
+<ul>
+  <li><strong>Design-System Compliance</strong> = (compliant_elements &divide; total_elements) &times; 100, to one decimal place; 0 when total elements is 0.</li>
+  <li><strong>Design Drift</strong> = (drift_elements &divide; total_elements) &times; 100, to one decimal place.</li>
+  <li><strong>Component Reuse</strong> = (reused_components &divide; total_components) &times; 100, to one decimal place.</li>
+  <li><strong>Research Coverage</strong> = 100 when all four Track 1 artifacts are present, otherwise 0.</li>
+  <li><strong>Ticket Coverage</strong> = 100 when the ticket is "fully covered" (see condition below), otherwise 0.</li>
+  <li><strong>Design-to-Code Correlation</strong> = the ticket's design-to-code correlation value (0 to 1).</li>
+  <li><strong>Delivery Velocity</strong> = 1 at ticket scope (one ticket).</li>
+  <li><strong>Design Debt</strong> = custom_components + drift_elements + ds_gaps_detected.</li>
+  <li><strong>Churn</strong> = churn_events.</li>
+</ul>
+<div class="callout">
+  <strong>The "fully covered" condition (Ticket Coverage).</strong> A ticket is fully covered when
+  <em>all</em> of the following hold: (1) all four Track 1 research artifacts are present;
+  (2) the Track 2 information architecture was updated <em>or</em> at least one journey was generated;
+  and (3) the Track 4 feasibility was validated. This single condition is why Ticket Coverage draws
+  on Tracks 1, 2 and 4 together.
+</div>
+
+<h3>6.2 Aggregate-scope computations (designer, suite, organisation)</h3>
+<p>
+  At any aggregate scope the rate metrics are pooled from raw counts rather than averaged from child
+  percentages:
+</p>
+<ul>
+  <li><strong>Design-System Compliance</strong> = (sum of compliant elements &divide; sum of total elements) &times; 100.</li>
+  <li><strong>Design Drift</strong> = (sum of drift elements &divide; sum of total elements) &times; 100.</li>
+  <li><strong>Component Reuse</strong> = (sum of reused components &divide; sum of total components) &times; 100.</li>
+  <li><strong>Research Coverage</strong> = (count of research-complete tickets &divide; ticket count) &times; 100.</li>
+  <li><strong>Ticket Coverage</strong> = (count of fully-covered tickets &divide; ticket count) &times; 100.</li>
+  <li><strong>Delivery Velocity</strong> = ticket count &divide; number of distinct sprints, to one decimal place.</li>
+  <li><strong>Design-to-Code Correlation</strong> = mean of correlation values, to two decimal places.</li>
+  <li><strong>Design Debt</strong> = sum over tickets of (custom components + drift elements + design-system gaps).</li>
+  <li><strong>Churn</strong> = sum of churn events.</li>
+</ul>
+
+<!-- ============================ 7 ============================ -->
+<h2 class="section">7. The User-Experience Maturity Index (Composite Metric)</h2>
+<p>
+  The User-Experience Maturity Index (identifier <span class="mono">M-MAT</span>) is a single
+  weighted composite expressed on a 0-to-100 scale. It is the headline figure for leadership. The
+  ratified version-1.0 formula is:
+</p>
+<pre><code>User-Experience Maturity Index =
+      0.22 &times; Design-System Compliance
+    + 0.28 &times; Research Coverage
+    + 0.13 &times; Ticket Coverage
+    + 0.17 &times; Component Reuse
+    + 0.14 &times; (100 &minus; Design Drift)
+    + 0.06 &times; Normalised Velocity
+
+where Normalised Velocity = minimum(100, Delivery Velocity &times; 11)
+and the six weights sum to exactly 1.00.</code></pre>
+<p>The weighting set is deliberately "research-forward". Each weight and its rationale:</p>
+<table>
+  <thead><tr><th style="width:34%">Dimension</th><th style="width:14%">Weight</th><th>Rationale</th></tr></thead>
+  <tbody>
+    <tr><td>Research Coverage</td><td>0.28</td><td>Up-weighted to the largest share — research discipline is the strongest external maturity signal across the surveyed frameworks.</td></tr>
+    <tr><td>Design-System Compliance</td><td>0.22</td><td>Trimmed from its previous over-index but still the second-largest term; adoption is the operational headline.</td></tr>
+    <tr><td>Component Reuse</td><td>0.17</td><td>A genuine proxy for design-system adoption in the codebase.</td></tr>
+    <tr><td>Design Drift (inverted as 100 minus drift)</td><td>0.14</td><td>Quality and hygiene term; low drift is good.</td></tr>
+    <tr><td>Ticket Coverage</td><td>0.13</td><td>Process-completeness proxy.</td></tr>
+    <tr><td>Normalised Velocity</td><td>0.06</td><td>Minimised — no surveyed maturity framework treats delivery speed as a maturity dimension.</td></tr>
+  </tbody>
+</table>
+<div class="callout">
+  <strong>Diagnostic-only metrics.</strong> Design-to-Code Correlation and Churn carry
+  <strong>zero weight</strong> in the composite by design. The sensitivity analysis found that
+  Design-to-Code Correlation is near-collinear with Design-System Compliance (Pearson correlation
+  0.991) and with low drift (0.992), so weighting it would double-count signal already present. Both
+  remain diagnostic tiles with their own bands, not headline-composite terms.
+</div>
+
+<!-- ============================ 8 ============================ -->
+<h2 class="section">8. Data-to-Metric Traceability — Which Track Feeds Which Metric</h2>
+<p>
+  This is the central traceability matrix the request asks for. A filled cell means the field on the
+  left contributes to the metric named at the top. It makes explicit how each track's data flows into
+  each metric.
+</p>
+<table>
+  <thead>
+    <tr>
+      <th style="width:13%">Source</th>
+      <th style="width:21%">Field</th>
+      <th>Feeds these metrics</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td rowspan="4"><strong>Track 1<br>Research</strong></td><td>context_synthesis</td><td>Research Coverage; Ticket Coverage; User-Experience Maturity Index (through Research Coverage and Ticket Coverage)</td></tr>
+    <tr><td>persona</td><td>Research Coverage; Ticket Coverage; User-Experience Maturity Index</td></tr>
+    <tr><td>user_goals</td><td>Research Coverage; Ticket Coverage; User-Experience Maturity Index</td></tr>
+    <tr><td>competitive</td><td>Research Coverage; Ticket Coverage; User-Experience Maturity Index</td></tr>
+
+    <tr><td rowspan="3"><strong>Track 2<br>Ideation</strong></td><td>ia_updated</td><td>Ticket Coverage; User-Experience Maturity Index (through Ticket Coverage)</td></tr>
+    <tr><td>journeys_generated</td><td>Ticket Coverage; User-Experience Maturity Index (through Ticket Coverage)</td></tr>
+    <tr><td>lowfi_explored</td><td>Captured for completeness; not scored</td></tr>
+
+    <tr><td rowspan="7"><strong>Track 3<br>Detailed Design</strong></td><td>total_elements</td><td>Design-System Compliance (denominator); Design Drift (denominator); both feed the Maturity Index</td></tr>
+    <tr><td>compliant_elements</td><td>Design-System Compliance (numerator); Maturity Index</td></tr>
+    <tr><td>drift_elements</td><td>Design Drift (numerator); Design Debt; Maturity Index (through Design Drift)</td></tr>
+    <tr><td>total_components</td><td>Component Reuse (denominator); Maturity Index</td></tr>
+    <tr><td>reused_components</td><td>Component Reuse (numerator); Maturity Index</td></tr>
+    <tr><td>custom_components</td><td>Design Debt</td></tr>
+    <tr><td>ds_gaps_detected</td><td>Design Debt</td></tr>
+
+    <tr><td rowspan="5"><strong>Track 4<br>Design-to-Code</strong></td><td>design_code_correlation</td><td>Design-to-Code Correlation (diagnostic; zero weight in the composite)</td></tr>
+    <tr><td>feasibility_validated</td><td>Ticket Coverage; Maturity Index (through Ticket Coverage)</td></tr>
+    <tr><td>churn_events</td><td>Churn (diagnostic; zero weight in the composite)</td></tr>
+    <tr><td>ds_tickets_raised_early</td><td>Governance context; not scored</td></tr>
+    <tr><td>ds_tickets_raised_late</td><td>Governance context; not scored</td></tr>
+
+    <tr><td rowspan="3"><strong>Issue<br>tracker</strong></td><td>sprint</td><td>Delivery Velocity (denominator); Normalised Velocity in the Maturity Index</td></tr>
+    <tr><td>status</td><td>Approved-only gate — controls whether the ticket counts at all</td></tr>
+    <tr><td>suite / uxer_id</td><td>Roll-up grouping keys (designer, suite, organisation)</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Reading the chain to the headline number.</strong> The User-Experience Maturity Index is
+  fed by six dimensions. Tracing each back to its track: Research Coverage comes entirely from
+  <strong>Track 1</strong>; Ticket Coverage comes from <strong>Tracks 1, 2 and 4</strong> jointly;
+  Design-System Compliance, Component Reuse and Design Drift come from <strong>Track 3</strong>; and
+  Normalised Velocity comes from the <strong>issue tracker</strong>. Track 4's correlation and churn
+  feed only the diagnostic tiles, not the headline.
+</div>
+
+<!-- ============================ 9 ============================ -->
+<h2 class="section">9. Red / Amber / Green Banding and Governance Flags</h2>
+<p>
+  Each banded metric is classified into Red, Amber or Green against fixed thresholds. For
+  "higher-is-better" metrics, a value at or above the green threshold is Green, at or above the amber
+  threshold is Amber, otherwise Red. For "lower-is-better" metrics the comparison is reversed. Any
+  metric landing in Red raises a governance flag.
+</p>
+<table>
+  <thead><tr><th>Metric</th><th>Green</th><th>Amber</th><th>Red</th><th>Direction</th></tr></thead>
+  <tbody>
+    <tr><td>Design-System Compliance</td><td>at least 80</td><td>65 to 79</td><td>below 65</td><td>higher is better</td></tr>
+    <tr><td>Design Drift</td><td>at most 12</td><td>13 to 25</td><td>above 25</td><td>lower is better</td></tr>
+    <tr><td>Research Coverage</td><td>at least 70</td><td>55 to 69</td><td>below 55</td><td>higher is better</td></tr>
+    <tr><td>Ticket Coverage</td><td>at least 85</td><td>70 to 84</td><td>below 70</td><td>higher is better</td></tr>
+    <tr><td>Component Reuse</td><td>at least 65</td><td>50 to 64</td><td>below 50</td><td>higher is better</td></tr>
+    <tr><td>Design-to-Code Correlation</td><td>at least 0.85</td><td>0.70 to 0.84</td><td>below 0.70</td><td>higher is better</td></tr>
+    <tr><td>User-Experience Maturity Index</td><td>at least 75</td><td>60 to 74</td><td>below 60</td><td>higher is better</td></tr>
+  </tbody>
+</table>
+<p class="legend small">
+  <span><span class="tag green">Green</span> on or above target</span>
+  <span><span class="tag amber">Amber</span> in the watch band</span>
+  <span><span class="tag red">Red</span> raises a governance flag</span>
+</p>
+
+<!-- ============================ 10 ============================ -->
+<h2>10. Roll-Up Methodology (Ticket to Designer to Suite to Organisation)</h2>
+<p>
+  The roll-up is deterministic and bottom-up: ticket to designer to suite to organisation. Rate
+  metrics pool from raw counts at every level. Under the ratified version-1.0 rule, the
+  User-Experience Maturity Index is also computed from those pooled counts at every level, rather
+  than from a mean of the child indices. The consequence is that organisation and suite figures
+  reconcile exactly to the underlying tickets — there is no mean-of-children drift.
+</p>
+<div class="callout">
+  <strong>Verification.</strong> The sensitivity tool's reconciliation check confirms this: the
+  organisation Maturity Index computed from pooled counts equals the independently computed pooled
+  value (both 57 on the seeded reference dataset), with a drift of 0 points. The parity self-check
+  reports 0 mismatches across 69 tickets, 9 designers, 3 suites and the organisation level.
+</div>
+
+<!-- ============================ 11 ============================ -->
+<h2>11. Input Validation Rules and the Approved-Only Gate</h2>
+<p>
+  Every imported record passes through one deterministic validation seam before it can contribute to
+  any metric. The rules enforced are:
+</p>
+<ul>
+  <li><strong>Mandatory identity:</strong> ticket identifier, designer identifier, suite and sprint must be present.</li>
+  <li><strong>Mandatory design block:</strong> the Track 3 block must be present, and total elements must be greater than 0 (a zero-element ticket cannot be scored).</li>
+  <li><strong>Mandatory Track 4 block:</strong> a missing Track 4 block is an error.</li>
+  <li><strong>Non-negativity:</strong> every count field must be a finite, non-negative number.</li>
+  <li><strong>Cross-field arithmetic:</strong> compliant elements plus drift elements must not exceed total elements; reused components plus custom components must not exceed total components (checked when total components is greater than 0).</li>
+  <li><strong>Correlation range:</strong> the design-to-code correlation must lie between 0 and 1 inclusive.</li>
+  <li><strong>Standard-version pin:</strong> the standard version must equal 1.0.</li>
+  <li><strong>Approved-only gate:</strong> a record whose status is not <span class="mono">approved</span> is rejected and must not count toward published metrics.</li>
+</ul>
+<p>
+  Invalid records are quarantined with human-readable reasons; valid records are added. In bulk
+  import a preview is shown before commit. The documented contract lives in the input JavaScript
+  Object Notation schema; the runtime enforcement lives in the validation engine, and the two are
+  kept in lock-step.
+</p>
+
+<!-- ============================ 12 ============================ -->
+<h2 class="section">12. The Unified Workbench Application Structure</h2>
+<p>
+  The primary deliverable is a single React application that runs the whole flow: invoke the agent,
+  collect inputs, analyse, and produce the interactive dashboard.
+</p>
+<h3>12.1 Navigation — five levels</h3>
+<p>Dashboard &rarr; View &rarr; Summary &rarr; Drill-down &rarr; Detail / Export, with a breadcrumb to climb back up.</p>
+
+<h3>12.2 Views and detail pages</h3>
+<table>
+  <thead><tr><th style="width:24%">View</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Landing</strong></td><td>Track overview, current-period summary, view selector, global filters (period, suite, type, metric category), and quick actions (export report, compare periods, view insights, leadership summary).</td></tr>
+    <tr><td><strong>Individual</strong></td><td>Six summary cards, a metric-selectable trend with a versus-previous delta, a ticket list with a per-ticket breakdown, and status and flags.</td></tr>
+    <tr><td><strong>Team</strong></td><td>Suite key indicators, member comparison (highest and lowest by metric), maturity trend, repeating gaps and bottlenecks, and the members list.</td></tr>
+    <tr><td><strong>Organisation</strong></td><td>Organisation key indicators, a return-on-investment narrative, leadership reporting (executive summary, governance, compliance), team-by-team comparison, and hotspots.</td></tr>
+    <tr><td><strong>Shared Insight Layer</strong></td><td>Alerts (live from red bands), recommendations, recurring gaps, training needs, and design-system weaknesses.</td></tr>
+    <tr><td><strong>Detail pages</strong></td><td>Metric (definition, formula, value, trend, benchmark); Ticket (metrics, evidence and links, artificial-intelligence notes, Track 1 to Track 4 readouts, approval history); Member (cumulative figures, trend, contribution, tickets).</td></tr>
+  </tbody>
+</table>
+
+<h3>12.3 Agent intake and bulk import</h3>
+<ul>
+  <li><strong>Guided intake wizard:</strong> ticket metadata &rarr; evidence (research link, design link, notes) &rarr; Track 1 to Track 4 inputs with contract validation &rarr; review with the computed maturity. Includes auto-fetch from the issue tracker (the Atlassian connector through the Anthropic Application Programming Interface fills metadata and research signals and leaves design metrics to the design tool or manual entry) and a simulate option.</li>
+  <li><strong>Bulk add:</strong> paste a JavaScript Object Notation array or run a query; each record is validated; valid records are added and invalid ones quarantined with reasons; a preview is shown before commit.</li>
+  <li><strong>Persistence:</strong> added tickets are saved with the artifact-storage interface and persist across sessions; Reset clears them.</li>
+</ul>
+
+<!-- ============================ 13 ============================ -->
+<h2 class="section">13. Sensitivity Analysis and Standard Ratification</h2>
+<p>
+  The version-1.0 weights and bands were not chosen arbitrarily. They were ratified with governance,
+  backed by a Phase-1 sensitivity analysis and an eight-framework industry benchmark. The key
+  empirical findings, generated deterministically over the seeded reference dataset (69 tickets, 9
+  designers), are:
+</p>
+<table>
+  <thead><tr><th style="width:34%">Finding</th><th>Result and consequence</th></tr></thead>
+  <tbody>
+    <tr><td>Determinism self-check</td><td>Two runs byte-identical (7,293 bytes). Confirms reproducibility.</td></tr>
+    <tr><td>Parity self-check</td><td>0 mismatches between the shared engine and the reference implementation across every scope.</td></tr>
+    <tr><td>Roll-up reconciliation</td><td>Organisation Maturity Index from pooled counts equals the independent pooled value (57 = 57, drift 0). Adopted as the version-1.0 rule.</td></tr>
+    <tr><td>Design-to-Code Correlation inclusion</td><td>Near-collinear with compliance and low drift (Pearson 0.991 and 0.992); adding it produced 0 rank flips and 0 band flips. Kept diagnostic, zero weight.</td></tr>
+    <tr><td>Velocity leverage</td><td>At ticket scope velocity is a flat constant with zero discriminating power; across normalisation constants the organisation index moves only 1 to 2 points. Weight minimised to 0.06.</td></tr>
+    <tr><td>Research-coverage grading</td><td>Binary research coverage (30.4%) versus a graded alternative (63%) differs by about 9 points of organisation maturity; grading is recommended as a future contract change, escalated to engineering.</td></tr>
+    <tr><td>Band-threshold sensitivity</td><td>Ordering of designers is robust (Spearman correlation 1) but band assignment is sensitive to the chosen cut-points; bands reported to governance with eyes open.</td></tr>
+  </tbody>
+</table>
+<div class="warn">
+  <strong>Data-validity caveat.</strong> Design-System Compliance, Design Drift and Component Reuse —
+  together roughly 55 percent of the Maturity Index — derive from Track 3 and Track 4, which come
+  from the design tool. The design-tool connector is not yet wired, so those fields are currently
+  seeded or simulated. Direction-of-travel conclusions are robust because they follow from the
+  formula structure, but <strong>absolute maturity figures should not be published to leadership as
+  measured reality until the design-tool connector is connected.</strong>
+</div>
+
+<!-- ============================ 14 ============================ -->
+<h2>14. Known Limitations and Open Items</h2>
+<ul>
+  <li><strong>Design tool not connected.</strong> Track 3 and Track 4 design metrics (element and component counts, correlation) genuinely originate in the design tool, which is not among the connected Model-Context-Protocol servers. The issue-tracker auto-fetch fills metadata and research only; design metrics are simulated or entered manually until a design-tool connector is wired.</li>
+  <li><strong>Issue-tracker fetch depends on the live connector.</strong> If the connector is unreachable or a query returns nothing, the interface falls back with a clear message. The JavaScript-Object-Notation bulk path is fully offline and deterministic.</li>
+  <li><strong>No real file ingestion.</strong> The evidence step captures links and notes, not parsed file contents; document and design-file parsing needs connectors in the real pipeline.</li>
+  <li><strong>Sample data is generated</strong> with a seeded function that is stable across renders. Replace the seed with live feeds for production.</li>
+  <li><strong>Return-on-investment figures are directional</strong>, not audited financials, and are labelled as such.</li>
+</ul>
+<h4>Suggested next steps</h4>
+<ul>
+  <li>Emit machine-readable schemas into the pipeline for live contract validation.</li>
+  <li>Wire the design-tool connector so Track 3 and Track 4 metrics auto-populate the same way the issue tracker fills metadata.</li>
+  <li>Add comma-separated-values import (with column mapping) and a contract-valid export for round-tripping between instances.</li>
+  <li>Add query pagination for large bulk imports (the current cap is 20 issues per call).</li>
+  <li>Deep-link the documentation panel from each metric detail page.</li>
+</ul>
+
+<!-- ============================ 15 ============================ -->
+<h2 class="section">15. Glossary — Full Expansion of Every Term</h2>
+<table>
+  <thead><tr><th style="width:30%">Term or identifier</th><th>Full meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Track 1</td><td>Research track — produces context synthesis, persona, user goals and competitive analysis.</td></tr>
+    <tr><td>Track 2</td><td>Ideation track — produces information-architecture updates, generated journeys and low-fidelity exploration.</td></tr>
+    <tr><td>Track 3</td><td>Detailed Design track — produces element and component counts and detected design-system gaps.</td></tr>
+    <tr><td>Track 4</td><td>Design-to-Code track — produces design-to-code correlation, feasibility validation, churn and design-system tickets.</td></tr>
+    <tr><td>Track 5</td><td>Measuring Design — the measurement-and-reporting layer described by this document.</td></tr>
+    <tr><td>M-DSC</td><td>Metric — Design-System Compliance.</td></tr>
+    <tr><td>M-DRF</td><td>Metric — Design Drift.</td></tr>
+    <tr><td>M-RCV</td><td>Metric — Research Coverage.</td></tr>
+    <tr><td>M-TCV</td><td>Metric — Ticket Coverage.</td></tr>
+    <tr><td>M-REU</td><td>Metric — Component Reuse.</td></tr>
+    <tr><td>M-CORR</td><td>Metric — Design-to-Code Correlation.</td></tr>
+    <tr><td>M-VEL</td><td>Metric — Delivery Velocity.</td></tr>
+    <tr><td>M-DBT</td><td>Metric — Design Debt.</td></tr>
+    <tr><td>M-CHN</td><td>Metric — Churn.</td></tr>
+    <tr><td>M-MAT</td><td>Metric — User-Experience Maturity Index (the composite).</td></tr>
+    <tr><td>Red / Amber / Green</td><td>The three-colour governance classification applied to each banded metric.</td></tr>
+    <tr><td>Designer (User-Experience designer)</td><td>The person assigned to a ticket; the unit above ticket in the roll-up.</td></tr>
+    <tr><td>Suite</td><td>A product suite grouping designers and tickets; the unit above designer.</td></tr>
+    <tr><td>Model Context Protocol</td><td>The protocol the ingestion agent uses to pull data from the issue tracker and the tracks.</td></tr>
+    <tr><td>Issue tracker</td><td>The Atlassian work-item system that supplies ticket identity, assignment, sprint and approval status.</td></tr>
+    <tr><td>Design tool</td><td>Figma — the genuine source of Track 3 and Track 4 design metrics (not yet connected).</td></tr>
+    <tr><td>Determinism boundary</td><td>The architectural rule that the metric engine is plain code and language-model agents never compute or alter a metric.</td></tr>
+  </tbody>
+</table>
+
+<p class="small" style="margin-top:24px; border-top:1px solid #c4d0de; padding-top:10px;">
+  This reference is maintained alongside the Track 5 Standard, version 1.0. Any change to a metric's
+  meaning is a versioned change to the Standard, not an ad-hoc edit. Generated 25 June 2026.
+</p>
+
+</body>
+</html>

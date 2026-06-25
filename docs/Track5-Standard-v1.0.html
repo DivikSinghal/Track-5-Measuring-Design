@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Track 5 — Design Metric Reporting · Standard v1.0</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, system-ui, sans-serif; color: #1e293b; font-size: 10.5px; line-height: 1.5; margin: 0; }
+  h1,h2,h3 { color: #312e81; margin: 0 0 6px; line-height: 1.2; }
+  h2 { font-size: 16px; border-bottom: 2px solid #6366f1; padding-bottom: 4px; margin-top: 22px; }
+  h3 { font-size: 12.5px; color: #4338ca; margin-top: 14px; }
+  p { margin: 6px 0; }
+  .muted { color: #64748b; }
+  .small { font-size: 9px; }
+  code, .mono { font-family: "Consolas","Courier New",monospace; background:#f1f5f9; padding:1px 4px; border-radius:3px; font-size:9.5px; color:#3730a3; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 9.3px; }
+  th { background:#4f46e5; color:#fff; text-align:left; padding:5px 6px; font-weight:600; vertical-align:top; }
+  td { border-bottom:1px solid #e2e8f0; padding:5px 6px; vertical-align:top; }
+  tr:nth-child(even) td { background:#f8fafc; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  .cover { background:linear-gradient(120deg,#4f46e5,#7c3aed); color:#fff; padding:26px 24px; border-radius:10px; margin-bottom:6px; }
+  .cover h1 { color:#fff; font-size:26px; margin-bottom:4px; }
+  .cover .sub { color:#e0e7ff; font-size:12px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:8.5px; font-weight:700; }
+  .b-green{background:#d1fae5;color:#065f46;} .b-amber{background:#fef3c7;color:#92400e;} .b-red{background:#ffe4e6;color:#9f1239;}
+  .b-live{background:#dcfce7;color:#166534;} .b-sim{background:#fef9c3;color:#854d0e;} .b-manual{background:#e0e7ff;color:#3730a3;} .b-derived{background:#f3e8ff;color:#6b21a8;}
+  .callout { background:#eef2ff; border-left:3px solid #6366f1; padding:8px 10px; border-radius:0 6px 6px 0; margin:8px 0; }
+  .warn { background:#fff7ed; border-left:3px solid #f59e0b; }
+  .legend span { margin-right:10px; }
+  .pill { font-weight:700; }
+  .formula { background:#0f172a; color:#e2e8f0; padding:10px 12px; border-radius:6px; font-family:"Consolas",monospace; font-size:10px; margin:8px 0; }
+  .formula .w { color:#a5b4fc; }
+  ul { margin:4px 0 4px 0; padding-left:18px; } li { margin:2px 0; }
+  .twocol { column-count: 2; column-gap: 18px; }
+  .section { break-inside: avoid-page; }
+  .footer-note { margin-top:20px; border-top:1px solid #e2e8f0; padding-top:8px; }
+  .pagebreak { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Track 5 — Design Metric Reporting</h1>
+  <div class="sub">The Measurement &amp; Reporting layer of the AI-Assisted UX Workbench · <b>Standard v1.0</b> (ratified 2026-06-25)</div>
+</div>
+<p class="muted small">Determinism &amp; provenance reference — metric definitions, the data contract, and exactly what data is sourced from which Track and how it is obtained. Generated 2026-06-25.</p>
+
+<!-- 1 -->
+<h2 class="section">1 · What Track 5 is</h2>
+<p>The UX Workbench runs every UX journey from a JIRA ticket through five Tracks: <b>1 Research Synthesis → 2 Design Ideation → 3 Detailed Design → 4 Design-to-Code → 5 Design Metric Reporting</b>. Tracks 1–4 each <i>produce</i> outputs per ticket. <b>Track 5 consumes</b> those outputs and turns them into comparable, repeatable metrics and reports. It does not generate research, design, or code — it aggregates, scores, and narrates.</p>
+<div class="callout"><b>Two governing principles.</b>
+  <ul>
+    <li><b>Determinism</b> — every metric is computed by a fixed code engine, never an LLM. Identical inputs always yield identical numbers, so figures are auditable and reproducible.</li>
+    <li><b>Human-in-the-loop</b> — AI drafts and computes; people validate and approve. Only <code>status: "approved"</code> tickets count toward published metrics.</li>
+  </ul>
+</div>
+
+<!-- 2 -->
+<h2 class="section">2 · The five Tracks (where Track 5's data originates)</h2>
+<table>
+  <thead><tr><th style="width:8%">Track</th><th style="width:24%">Name</th><th style="width:40%">What it produces</th><th style="width:28%">Primary tool / system of record</th></tr></thead>
+  <tbody>
+    <tr><td><b>T1</b></td><td>Research Synthesis</td><td>Product/user context, personas, user goals, competitive analysis</td><td>JIRA + Confluence / research docs</td></tr>
+    <tr><td><b>T2</b></td><td>Design Ideation</td><td>Information architecture, user journeys, low-fi exploration</td><td>Miro / FigJam</td></tr>
+    <tr><td><b>T3</b></td><td>Detailed Design</td><td>DS-compliant mockups: element/component counts, drift, reuse, DS gaps</td><td><b>Figma</b> (design-system analysis)</td></tr>
+    <tr><td><b>T4</b></td><td>Design to Code</td><td>Design↔code correlation, feasibility, handoff churn, DS tickets</td><td><b>Figma Dev Mode</b> + code repos</td></tr>
+    <tr><td><b>T5</b></td><td>Design Metric Reporting</td><td>The metrics, RAG status, roll-ups, leadership reports (this standard)</td><td>Deterministic engine (this app)</td></tr>
+  </tbody>
+</table>
+
+<!-- 3 -->
+<h2 class="section">3 · The metric standard — 10 metrics</h2>
+<p>Every metric has a stable ID; code references the ID, never the display label. <span class="muted">Source = the Track(s) the inputs come from. Dir = direction (↑ higher better / ↓ lower better).</span></p>
+<table>
+  <thead><tr><th style="width:8%">ID</th><th style="width:16%">Metric</th><th style="width:30%">Formula</th><th style="width:13%">Source</th><th style="width:6%">Dir</th><th style="width:13%">Target</th><th style="width:14%">Category</th></tr></thead>
+  <tbody>
+    <tr><td><code>M-DSC</code></td><td>DS Compliance</td><td>compliant_elements / total_elements × 100</td><td>T3 (Figma)</td><td>↑</td><td>≥ 80</td><td>Compliance</td></tr>
+    <tr><td><code>M-DRF</code></td><td>Design Drift</td><td>drift_elements / total_elements × 100</td><td>T3 (Figma)</td><td>↓</td><td>≤ 12</td><td>Compliance</td></tr>
+    <tr><td><code>M-RCV</code></td><td>Research Coverage</td><td>research_complete_tickets / total × 100</td><td>T1</td><td>↑</td><td>≥ 70</td><td>Coverage</td></tr>
+    <tr><td><code>M-TCV</code></td><td>Ticket Coverage</td><td>fully_covered_tickets / total × 100</td><td>T1–T4</td><td>↑</td><td>≥ 85</td><td>Coverage</td></tr>
+    <tr><td><code>M-REU</code></td><td>Reuse</td><td>reused_components / total_components × 100</td><td>T3 (Figma)</td><td>↑</td><td>≥ 65</td><td>Efficiency</td></tr>
+    <tr><td><code>M-CORR</code></td><td>Design–Code Correlation <span class="muted">(diagnostic)</span></td><td>mean(design_code_correlation)</td><td>T4 (Figma)</td><td>↑</td><td>≥ 0.85</td><td>Compliance</td></tr>
+    <tr><td><code>M-VEL</code></td><td>Delivery Velocity</td><td>uxcomplete_tickets / sprints</td><td>JIRA</td><td>↑*</td><td>baseline</td><td>Efficiency</td></tr>
+    <tr><td><code>M-DBT</code></td><td>Design Debt</td><td>custom_components + drift_elements + open_ds_gaps</td><td>T3, T4</td><td>↓</td><td>trend ↓</td><td>Efficiency</td></tr>
+    <tr><td><code>M-CHN</code></td><td>Churn <span class="muted">(diagnostic)</span></td><td>count(churn_events)</td><td>T4</td><td>↓</td><td>trend ↓</td><td>Efficiency</td></tr>
+    <tr><td><code>M-MAT</code></td><td>UX Maturity</td><td>weighted composite (§4)</td><td>derived</td><td>↑</td><td>≥ 75</td><td>Maturity</td></tr>
+  </tbody>
+</table>
+<p class="small muted">* Velocity is read against a suite baseline; high velocity with low coverage is flagged, not rewarded. <b>M-CORR and M-CHN are diagnostics</b> — surfaced and tracked, but deliberately <b>not</b> weighted into the UX-Maturity headline (they are Track-4 quality signals, near-collinear with metrics already in the composite).</p>
+
+<!-- 4 -->
+<h2 class="section">4 · UX Maturity composite (M-MAT) — v1.0 ratified</h2>
+<div class="formula">
+M-MAT = <span class="w">0.22</span>·DSC + <span class="w">0.28</span>·RCV + <span class="w">0.13</span>·TCV + <span class="w">0.17</span>·REU + <span class="w">0.14</span>·(100−DRF) + <span class="w">0.06</span>·VELnorm<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VELnorm = min(100, VEL × 11) &nbsp; · &nbsp; weights sum to 1.00
+</div>
+<p>The weights were ratified on 2026-06-25, backed by a Phase-1 sensitivity analysis and an 8-framework industry benchmark. Versus the original placeholders they <b>raise research</b> (the strongest external maturity signal), <b>trim DS-compliance</b> (which over-indexed), and <b>minimize velocity</b> (which barely discriminates). Rankings were shown to be stable under reweighting; only band assignments shift.</p>
+<table>
+  <thead><tr><th>Dimension</th><th>DSC</th><th>RCV</th><th>TCV</th><th>REU</th><th>(100−DRF)</th><th>VEL</th></tr></thead>
+  <tbody>
+    <tr><td>Weight (v1.0)</td><td><b>0.22</b></td><td><b>0.28</b></td><td>0.13</td><td>0.17</td><td>0.14</td><td>0.06</td></tr>
+  </tbody>
+</table>
+
+<!-- 5 -->
+<h2 class="section">5 · RAG bands (Red / Amber / Green thresholds)</h2>
+<p>Each metric's number is coloured against two cut-points. A metric in <span class="badge b-red">Red</span> raises a governance flag.</p>
+<table>
+  <thead><tr><th style="width:24%">Metric</th><th style="width:25%"><span class="badge b-green">Green</span></th><th style="width:25%"><span class="badge b-amber">Amber</span></th><th style="width:26%"><span class="badge b-red">Red</span></th></tr></thead>
+  <tbody>
+    <tr><td>DS Compliance (M-DSC)</td><td>≥ 80</td><td>65 – 79</td><td>&lt; 65</td></tr>
+    <tr><td>Design Drift (M-DRF)</td><td>≤ 12</td><td>13 – 25</td><td>&gt; 25</td></tr>
+    <tr><td>Research Coverage (M-RCV)</td><td>≥ 70</td><td>55 – 69</td><td>&lt; 55</td></tr>
+    <tr><td>Ticket Coverage (M-TCV)</td><td>≥ 85</td><td>70 – 84</td><td>&lt; 70</td></tr>
+    <tr><td>Reuse (M-REU)</td><td>≥ 65</td><td>50 – 64</td><td>&lt; 50</td></tr>
+    <tr><td>Design–Code Correlation (M-CORR)</td><td>≥ 0.85</td><td>0.70 – 0.84</td><td>&lt; 0.70</td></tr>
+    <tr><td>UX Maturity (M-MAT)</td><td>≥ 75</td><td>60 – 74</td><td>&lt; 60</td></tr>
+  </tbody>
+</table>
+<p class="small muted">M-VEL, M-DBT and M-CHN are tracked as trends rather than banded. Numeric cut-points are calibrated locally (industry benchmarking found no standardized values) and were kept unchanged at v1.0 ratification.</p>
+
+<!-- 6 -->
+<h2 class="section pagebreak">6 · The data contract — input per-ticket feed</h2>
+<p>The fixed structure connecting Tracks 1–4 to Track 5. One record per ticket; field names are stable and case-sensitive. <b>Mandatory:</b> <code>ticket_id</code>, <code>uxer_id</code>, <code>suite</code>, <code>sprint</code>, <code>track3</code>. <b>Constraints:</b> <code>compliant + drift ≤ total_elements</code>; <code>reused + custom ≤ total_components</code>. Machine-readable schema: <code>schemas/track5.input.schema.json</code>.</p>
+<table>
+  <thead><tr><th style="width:14%">Block</th><th style="width:42%">Fields</th><th style="width:44%">Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><b>Meta</b></td><td><code>ticket_id, uxer_id, suite, sprint, status, standard_version</code></td><td>Identity, ownership, period, approval gate, version pin</td></tr>
+    <tr><td><b>track1</b><br><span class="small muted">Research</span></td><td><code>context_synthesis, persona, user_goals, competitive</code> (booleans)</td><td>Whether each required research artifact was produced</td></tr>
+    <tr><td><b>track2</b><br><span class="small muted">Ideation</span></td><td><code>ia_updated</code> (bool), <code>journeys_generated</code> (int), <code>lowfi_explored</code> (bool)</td><td>IA maintenance, count of user journeys, low-fi exploration</td></tr>
+    <tr><td><b>track3</b><br><span class="small muted">Detailed Design</span></td><td><code>total_elements, compliant_elements, drift_elements, total_components, reused_components, custom_components, ds_gaps_detected</code></td><td>Element- and component-level DS compliance, drift, reuse, gaps</td></tr>
+    <tr><td><b>track4</b><br><span class="small muted">Design→Code</span></td><td><code>design_code_correlation</code> (0–1), <code>feasibility_validated</code> (bool), <code>churn_events</code> (int), <code>ds_tickets_raised_early/late</code> (int)</td><td>Handoff fidelity, feasibility, cross-team churn, DS-enhancement timing</td></tr>
+    <tr><td><b>evidence</b></td><td><code>research_link, figma_link, notes, source</code></td><td>Provenance links + free-text captured at intake</td></tr>
+  </tbody>
+</table>
+
+<!-- 7 -->
+<h2 class="section pagebreak">7 · Data provenance — what comes from which Track &amp; how it is obtained</h2>
+<p class="legend small">
+  <span class="badge b-live">LIVE</span> obtainable now (JIRA connector / manual) &nbsp;
+  <span class="badge b-sim">SIMULATED</span> seeded/simulated until Figma is connected &nbsp;
+  <span class="badge b-manual">MANUAL</span> hand-entered at intake &nbsp;
+  <span class="badge b-derived">DERIVED</span> computed by the engine
+</p>
+
+<h3>Track 1 — Research Synthesis &nbsp;<span class="badge b-live">LIVE</span></h3>
+<table>
+  <thead><tr><th style="width:22%">Field</th><th style="width:34%">What it captures</th><th style="width:44%">How it is obtained</th></tr></thead>
+  <tbody>
+    <tr><td><code>context_synthesis</code></td><td>Product/feature/user context was synthesized</td><td rowspan="4">From the JIRA ticket + linked Confluence / research docs. The <b>JIRA auto-fetch</b> (Atlassian connector, via the Anthropic API) infers these booleans from the description and linked research; otherwise the UXer toggles them in the intake wizard. Feeds <code>M-RCV</code> and <code>M-TCV</code>.</td></tr>
+    <tr><td><code>persona</code></td><td>Persona(s) defined</td></tr>
+    <tr><td><code>user_goals</code></td><td>User goals identified</td></tr>
+    <tr><td><code>competitive</code></td><td>Competitive analysis performed</td></tr>
+  </tbody>
+</table>
+
+<h3>Track 2 — Design Ideation &nbsp;<span class="badge b-live">LIVE</span> <span class="badge b-manual">MANUAL</span></h3>
+<table>
+  <thead><tr><th style="width:22%">Field</th><th style="width:34%">What it captures</th><th style="width:44%">How it is obtained</th></tr></thead>
+  <tbody>
+    <tr><td><code>ia_updated</code></td><td>Information architecture mapped/updated for the change</td><td rowspan="3">IA &amp; journeys live in <b>Miro / FigJam</b>. JIRA auto-fetch can infer <code>ia_updated</code> and <code>journeys_generated</code>; <code>lowfi_explored</code> is typically entered manually. Feeds <code>M-TCV</code>.</td></tr>
+    <tr><td><code>journeys_generated</code></td><td>Number of user journeys / task flows produced</td></tr>
+    <tr><td><code>lowfi_explored</code></td><td>Low-fidelity exploration was done before hi-fi</td></tr>
+  </tbody>
+</table>
+
+<h3>Track 3 — Detailed Design &nbsp;<span class="badge b-sim">SIMULATED</span> <span class="badge b-manual">MANUAL</span></h3>
+<table>
+  <thead><tr><th style="width:24%">Field</th><th style="width:32%">What it captures</th><th style="width:44%">How it is obtained</th></tr></thead>
+  <tbody>
+    <tr><td><code>total_elements</code></td><td>All design elements in the mockup</td><td rowspan="7">Genuinely produced by a <b>Figma design-system compliance analysis</b> (and Kendo/UIL component knowledge). <b>Figma is not yet a connected MCP server</b>, so today these are either <b>simulated</b> (deterministic seeded data) or <b>entered manually</b>. They drive the heaviest metrics — <code>M-DSC</code>, <code>M-DRF</code>, <code>M-REU</code>, <code>M-DBT</code> — so until the Figma connector is wired, absolute compliance/drift/reuse figures are directional, not measured.</td></tr>
+    <tr><td><code>compliant_elements</code></td><td>Elements using approved DS components/tokens</td></tr>
+    <tr><td><code>drift_elements</code></td><td>Elements deviating from the design system</td></tr>
+    <tr><td><code>total_components</code></td><td>All components used</td></tr>
+    <tr><td><code>reused_components</code></td><td>Components reused from the DS</td></tr>
+    <tr><td><code>custom_components</code></td><td>Components customized / built bespoke</td></tr>
+    <tr><td><code>ds_gaps_detected</code></td><td>Missing DS capabilities found</td></tr>
+  </tbody>
+</table>
+
+<h3>Track 4 — Design to Code &nbsp;<span class="badge b-sim">SIMULATED</span> <span class="badge b-manual">MANUAL</span></h3>
+<table>
+  <thead><tr><th style="width:26%">Field</th><th style="width:30%">What it captures</th><th style="width:44%">How it is obtained</th></tr></thead>
+  <tbody>
+    <tr><td><code>design_code_correlation</code></td><td>Figma↔code mapping fidelity at handoff (0–1)</td><td rowspan="5">From <b>Figma Dev Mode</b> + the coded-component / token repositories. Same connector gap as Track 3 → currently <b>simulated</b> or <b>manual</b>. <code>churn_events</code> and <code>ds_tickets_*</code> can also be read from JIRA activity. Feeds <code>M-CORR</code>, <code>M-CHN</code>, <code>M-DBT</code> and the <code>M-TCV</code> coverage gate.</td></tr>
+    <tr><td><code>feasibility_validated</code></td><td>Implementation feasibility was checked pre-handoff</td></tr>
+    <tr><td><code>churn_events</code></td><td>Cross-team handoff back-and-forth events</td></tr>
+    <tr><td><code>ds_tickets_raised_early</code></td><td>DS-enhancement tickets raised early (good)</td></tr>
+    <tr><td><code>ds_tickets_raised_late</code></td><td>DS-enhancement tickets raised late (debt)</td></tr>
+  </tbody>
+</table>
+
+<h3>Meta &amp; derived</h3>
+<table>
+  <thead><tr><th style="width:26%">Field / metric</th><th style="width:30%">Origin</th><th style="width:44%">How it is obtained</th></tr></thead>
+  <tbody>
+    <tr><td><code>ticket_id, uxer_id, suite, sprint, status</code></td><td>JIRA <span class="badge b-live">LIVE</span></td><td>Read directly from the JIRA issue (or supplied in bulk import).</td></tr>
+    <tr><td><code>M-VEL</code> (velocity)</td><td>JIRA <span class="badge b-derived">DERIVED</span></td><td>Approved tickets ÷ distinct sprints, computed by the engine.</td></tr>
+    <tr><td><code>M-MAT, M-DSC … M-CHN</code></td><td>Engine <span class="badge b-derived">DERIVED</span></td><td>All metrics computed deterministically from the fields above — never by an LLM.</td></tr>
+  </tbody>
+</table>
+
+<!-- 8 -->
+<h2 class="section pagebreak">8 · How the data is obtained — ingestion paths &amp; pipeline</h2>
+<p>Four ways a per-ticket record enters Track 5, all funneling through the same deterministic validation + engine:</p>
+<table>
+  <thead><tr><th style="width:20%">Path</th><th style="width:34%">Fills</th><th style="width:46%">Mechanism</th></tr></thead>
+  <tbody>
+    <tr><td><b>JIRA auto-fetch</b></td><td>Meta + Track 1 + Track 2 (ia/journeys)</td><td>Atlassian connector via the Anthropic API maps the issue to the contract. <b>Deliberately does not fabricate Track 3/4 design metrics.</b></td></tr>
+    <tr><td><b>Guided intake wizard</b></td><td>Any field</td><td>Step-by-step UXer entry (meta → evidence → Track 1–4) with live contract validation and a computed-maturity preview.</td></tr>
+    <tr><td><b>Bulk import</b></td><td>Many tickets at once</td><td>Paste a JSON array, paste a <b>CSV with column mapping</b>, or run a <b>JQL query (paginated)</b>; every row validated, invalid ones quarantined with reasons.</td></tr>
+    <tr><td><b>Simulate</b></td><td>Missing Track 3/4</td><td>Deterministic seeded generation (demo/stand-in until Figma is connected).</td></tr>
+  </tbody>
+</table>
+<h3>The deterministic pipeline</h3>
+<p><b>Ingestion</b> (LLM/MCP — pulls JIRA + Track 1–4 outputs into the contract) → <b>Validation</b> (deterministic schema + approved-gate; quarantines bad records) → <b>Metric engine</b> (deterministic — the trust anchor) → <b>Report &amp; gap agents</b> (LLM — narrate over fixed numbers; cluster recurring gaps) → <b>Governance</b> (RAG flags, escalation, human approval) → <b>Publish</b> → <b>Learning loop</b> (write-back to other Tracks, on approval).</p>
+<div class="callout warn"><b>The determinism boundary.</b> LLM agents <i>orchestrate, ingest, narrate, and classify</i> — they <b>never compute or alter a metric</b>. Every <code>M-*</code> number comes from plain code; the "Rewrite with AI" leadership narration only writes prose <i>over</i> the fixed figures.</p>
+
+<!-- 9 -->
+<h2 class="section">9 · Roll-ups (v1.0 — pooled counts)</h2>
+<p>Deterministic, bottom-up: <b>ticket → UXer → suite → organisation</b>. Rate metrics pool from raw counts (element-weighted for compliance/drift, component-weighted for reuse, count-weighted for coverage). <b>As of v1.0, M-MAT at every level is computed from those pooled counts</b> — so a suite or org figure reconciles <i>exactly</i> to its underlying tickets, with no mean-of-children drift. Only <code>status:"approved"</code> tickets are counted.</p>
+
+<!-- 10 -->
+<h2 class="section">10 · Known limitations</h2>
+<ul class="twocol">
+  <li><b>Figma not connected.</b> Track 3/4 design metrics (the heaviest-weighted) are simulated or manual until a Figma connector is wired.</li>
+  <li><b>JIRA fetch depends on the live connector.</b> The offline JSON/CSV bulk path is fully deterministic.</li>
+  <li><b>No real file ingestion.</b> Evidence captures links/notes, not parsed PDF/Figma contents.</li>
+  <li><b>Sample data is seeded</b> with a stable function; replace with live feeds for production.</li>
+  <li><b>ROI figures are illustrative</b> sample targets, not audited financials — labelled as such.</li>
+  <li><b>CORR / CHN are diagnostics</b>, intentionally outside the maturity headline.</li>
+</ul>
+
+<div class="footer-note small muted">
+  Track 5 — Design Metric Reporting · Standard v1.0 (ratified 2026-06-25). Any change to a metric's meaning is a versioned change to this Standard, not an ad-hoc edit. Companion docs: <code>docs/benchmarking-ux-maturity.md</code>, <code>docs/sensitivity-findings.md</code>, <code>schemas/track5.*.schema.json</code>.
+</div>
+
+</body>
+</html>

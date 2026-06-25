@@ -1,0 +1,7 @@
+scenario,label,weightSum,orgScore,min,max,range,stdev,spearmanVsDefault,rankFlips,bandFlips,u1,u2,u3,u4,u5,u6,u7,u8,u9
+default,"Default (current dashboard)",1,57,32,81,49,20.92,1,0,0,79,42,35,81,57,32,77,42,32
+w1_no_adopt,"W1 lean, no ADOPT (renorm 6 dims)",1,57,31,80,49,21.05,1,0,0,78,40,34,80,56,31,76,40,31
+recommended,"BE recommended",0.9,50,28,73,45,19.28,1,0,3,71,37,31,73,51,28,70,37,28
+rcv_max,"RCV-max edge (.28)",1,54,28,81,53,22.57,1,0,0,78,37,32,81,55,28,76,37,28
+dsc_max,"DSC-max edge (.22)",1,58,33,81,48,20.62,1,0,0,80,44,36,81,58,33,78,44,33
+with_corr_010,"Model: +CORR 0.10 (funded from DSC)",1,60,34,80,46,19.67,1,0,0,79,45,37,80,58,34,77,45,34

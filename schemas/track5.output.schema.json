@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://track5.local/schemas/track5.output.schema.json",
+  "title": "Track 5 — Computed output record (Standard v1.0)",
+  "description": "The deterministic computed record the dashboard renders / export produces, at a given scope (ticket | uxer | suite | org). Every number originates from the frozen metric engine (src/engine/maturity.ts + data.ts), never from an LLM (README §2 determinism boundary). The metric MODEL is FROZEN; this schema documents the SHAPE of the engine output, not its math.",
+  "type": "object",
+  "required": ["scope", "metrics", "rag", "tickets_counted"],
+  "properties": {
+    "scope": {
+      "type": "string",
+      "enum": ["ticket", "uxer", "suite", "org"],
+      "description": "Aggregation level this record represents. Roll-up is bottom-up: ticket -> uxer -> suite -> org (README §3)."
+    },
+    "scope_id": {
+      "type": "string",
+      "description": "Identifier of the scoped entity: ticket_id (ticket), uxer_id (uxer), suite name (suite), or absent/'org' for org-level."
+    },
+    "metrics": {
+      "type": "object",
+      "description": "The M-* metric map. Rate metrics are 0..100; M-CORR is 0..1; M-VEL/M-DBT/M-CHN are raw counts/rates; M-MAT is the 0..100 composite. Mirrors MetricMap in src/engine/maturity.ts. Not every scope carries every key (e.g. a single ticket sets M-VEL=1); validators should treat individual metrics as optional but the map itself as required.",
+      "properties": {
+        "M-DSC": { "type": "number", "minimum": 0, "maximum": 100, "description": "DS Compliance %." },
+        "M-DRF": { "type": "number", "minimum": 0, "maximum": 100, "description": "Design Drift %." },
+        "M-RCV": { "type": "number", "minimum": 0, "maximum": 100, "description": "Research Coverage %." },
+        "M-TCV": { "type": "number", "minimum": 0, "maximum": 100, "description": "Ticket Coverage %." },
+        "M-REU": { "type": "number", "minimum": 0, "maximum": 100, "description": "Reuse %." },
+        "M-CORR": { "type": "number", "minimum": 0, "maximum": 1, "description": "Mean design-code correlation, 0..1." },
+        "M-VEL": { "type": "number", "minimum": 0, "description": "Delivery velocity (tickets/sprint); 1 at ticket scope." },
+        "M-DBT": { "type": "number", "minimum": 0, "description": "Design Debt = custom + drift + open DS gaps (raw count)." },
+        "M-CHN": { "type": "number", "minimum": 0, "description": "Churn = count(churn_events) (raw count)." },
+        "M-MAT": { "type": "number", "minimum": 0, "maximum": 100, "description": "UX Maturity composite (rounded integer)." },
+        "n": { "type": "integer", "minimum": 0, "description": "Bookkeeping: number of tickets pooled into this aggregate (absent at ticket scope)." }
+      },
+      "additionalProperties": false
+    },
+    "rag": {
+      "type": "object",
+      "description": "Per-metric RAG classification for the metrics that have bands (DSC, DRF, RCV, TCV, REU, CORR, MAT). 'na' for metrics without a band. Mirrors ragFor()/DEFAULT_BANDS.",
+      "additionalProperties": {
+        "type": "string",
+        "enum": ["green", "amber", "red", "na"]
+      }
+    },
+    "flags": {
+      "type": "array",
+      "description": "Governance flags raised for this record (e.g. a metric in Red, low DS compliance, high drift, research skipped, feasibility not validated, high churn). Free-text human-readable strings.",
+      "items": { "type": "string" }
+    },
+    "tickets_counted": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of approved tickets that contributed to this record. Org figures must reconcile exactly to the underlying tickets (README §3)."
+    },
+    "standard_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "The metric Standard version these figures were computed under."
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Audit trail: where the figures came from and under what model. Supports the determinism/auditability guarantee.",
+      "properties": {
+        "engine": { "type": "string", "description": "Engine identifier, e.g. 'track5/maturity'." },
+        "weights_version": { "type": "string", "description": "Weight-set identifier, e.g. 'DEFAULT_WEIGHTS@1.0'." },
+        "source": { "type": "string", "description": "Data origin, e.g. 'seed' | 'bulk-import' | 'jira'." },
+        "computed_at": { "type": "string", "description": "Optional human-readable stamp. NOT part of the deterministic compute path; supplied by the renderer/exporter, not the validator." }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

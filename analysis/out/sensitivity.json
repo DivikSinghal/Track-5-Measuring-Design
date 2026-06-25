@@ -1,0 +1,354 @@
+{
+  "datestamp": "2026-06-24",
+  "checks": [
+    {
+      "name": "DETERMINISM (two runs byte-identical)",
+      "pass": true,
+      "detail": "identical (7293 bytes)"
+    },
+    {
+      "name": "PARITY (shared engine == monolith maturityFrom, all scopes, default weights)",
+      "pass": true,
+      "detail": "0 mismatches across 69 tickets + 9 UXers + 3 suites + org"
+    },
+    {
+      "name": "ROLL-UP RECONCILIATION (engine org roll-up == pooled-counts, v1.0)",
+      "pass": true,
+      "detail": "engine org M-MAT=57, independent pooled M-MAT=57, drift=0"
+    }
+  ],
+  "reconcile": {
+    "meanRollup": 57,
+    "pooledRollup": 57,
+    "drift": 0
+  },
+  "scenarioResults": [
+    {
+      "id": "default",
+      "label": "Default (current dashboard)",
+      "note": "DSC .25 / RCV .20 / TCV .15 / REU .15 / DRFinv .15 / VEL .10 (velK 11)",
+      "weightSum": 1,
+      "uxerScores": {
+        "u1": 79,
+        "u2": 42,
+        "u3": 35,
+        "u4": 81,
+        "u5": 57,
+        "u6": 32,
+        "u7": 77,
+        "u8": 42,
+        "u9": 32
+      },
+      "orgScore": 57,
+      "spread": {
+        "min": 32,
+        "max": 81,
+        "range": 49,
+        "stdev": 20.92
+      },
+      "spearmanVsDefault": 1,
+      "rankFlipsVsDefault": 0,
+      "bandFlipsVsDefault": 0
+    },
+    {
+      "id": "w1_no_adopt",
+      "label": "W1 lean, no ADOPT (renorm 6 dims)",
+      "note": "W1 illustrative minus ADOPT (no adoption data), renormalized to 1",
+      "weightSum": 1,
+      "uxerScores": {
+        "u1": 78,
+        "u2": 40,
+        "u3": 34,
+        "u4": 80,
+        "u5": 56,
+        "u6": 31,
+        "u7": 76,
+        "u8": 40,
+        "u9": 31
+      },
+      "orgScore": 57,
+      "spread": {
+        "min": 31,
+        "max": 80,
+        "range": 49,
+        "stdev": 21.05
+      },
+      "spearmanVsDefault": 1,
+      "rankFlipsVsDefault": 0,
+      "bandFlipsVsDefault": 0
+    },
+    {
+      "id": "recommended",
+      "label": "BE recommended",
+      "note": "DSC .20 RCV .25 TCV .12 REU .15 DRFinv .13 VEL .05; velK reduced 11->6",
+      "weightSum": 0.9,
+      "uxerScores": {
+        "u1": 71,
+        "u2": 37,
+        "u3": 31,
+        "u4": 73,
+        "u5": 51,
+        "u6": 28,
+        "u7": 70,
+        "u8": 37,
+        "u9": 28
+      },
+      "orgScore": 50,
+      "spread": {
+        "min": 28,
+        "max": 73,
+        "range": 45,
+        "stdev": 19.28
+      },
+      "spearmanVsDefault": 1,
+      "rankFlipsVsDefault": 0,
+      "bandFlipsVsDefault": 3
+    },
+    {
+      "id": "rcv_max",
+      "label": "RCV-max edge (.28)",
+      "note": "Top of RCV range, bottom of DSC/VEL",
+      "weightSum": 1,
+      "uxerScores": {
+        "u1": 78,
+        "u2": 37,
+        "u3": 32,
+        "u4": 81,
+        "u5": 55,
+        "u6": 28,
+        "u7": 76,
+        "u8": 37,
+        "u9": 28
+      },
+      "orgScore": 54,
+      "spread": {
+        "min": 28,
+        "max": 81,
+        "range": 53,
+        "stdev": 22.57
+      },
+      "spearmanVsDefault": 1,
+      "rankFlipsVsDefault": 0,
+      "bandFlipsVsDefault": 0
+    },
+    {
+      "id": "dsc_max",
+      "label": "DSC-max edge (.22)",
+      "note": "Top of DSC range, bottom of RCV/VEL",
+      "weightSum": 1,
+      "uxerScores": {
+        "u1": 80,
+        "u2": 44,
+        "u3": 36,
+        "u4": 81,
+        "u5": 58,
+        "u6": 33,
+        "u7": 78,
+        "u8": 44,
+        "u9": 33
+      },
+      "orgScore": 58,
+      "spread": {
+        "min": 33,
+        "max": 81,
+        "range": 48,
+        "stdev": 20.62
+      },
+      "spearmanVsDefault": 1,
+      "rankFlipsVsDefault": 0,
+      "bandFlipsVsDefault": 0
+    },
+    {
+      "id": "with_corr_010",
+      "label": "Model: +CORR 0.10 (funded from DSC)",
+      "note": "Adds CORR as a weighted term to MEASURE its impact (not recommended for headline)",
+      "weightSum": 1,
+      "uxerScores": {
+        "u1": 79,
+        "u2": 45,
+        "u3": 37,
+        "u4": 80,
+        "u5": 58,
+        "u6": 34,
+        "u7": 77,
+        "u8": 45,
+        "u9": 34
+      },
+      "orgScore": 60,
+      "spread": {
+        "min": 34,
+        "max": 80,
+        "range": 46,
+        "stdev": 19.67
+      },
+      "spearmanVsDefault": 1,
+      "rankFlipsVsDefault": 0,
+      "bandFlipsVsDefault": 0
+    }
+  ],
+  "ids": [
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6",
+    "u7",
+    "u8",
+    "u9"
+  ],
+  "vel": {
+    "orgVel": 13.8,
+    "rows": [
+      {
+        "velK": 11,
+        "ticketContribution": 0.55,
+        "orgContribution": 5,
+        "orgScore": 51
+      },
+      {
+        "velK": 6,
+        "ticketContribution": 0.3,
+        "orgContribution": 4.14,
+        "orgScore": 50
+      },
+      {
+        "velK": 1,
+        "ticketContribution": 0.05,
+        "orgContribution": 0.69,
+        "orgScore": 47
+      }
+    ],
+    "ticketVelnormDistinctValues": 1
+  },
+  "rcv": {
+    "binaryOrgRcv": 30.4,
+    "gradedOrgRcv": 63,
+    "deltaMatOrg": 9.13,
+    "partialTickets": 42,
+    "n": 69
+  },
+  "corr": {
+    "corrVsDsc": 0.991,
+    "corrVsDriftInv": 0.992,
+    "corrScenarioSpearman": 1,
+    "corrScenarioRankFlips": 0,
+    "corrScenarioBandFlips": 0
+  },
+  "rag": {
+    "rows": [
+      {
+        "id": "default_75_60",
+        "green": 75,
+        "amber": 60,
+        "uxerFlipsVsDefault": 0,
+        "suiteFlipsVsDefault": 0,
+        "uxerDistribution": {
+          "green": 3,
+          "amber": 0,
+          "red": 6
+        }
+      },
+      {
+        "id": "w1_70_40",
+        "green": 70,
+        "amber": 40,
+        "uxerFlipsVsDefault": 3,
+        "suiteFlipsVsDefault": 3,
+        "uxerDistribution": {
+          "green": 3,
+          "amber": 3,
+          "red": 3
+        }
+      },
+      {
+        "id": "strict_80_65",
+        "green": 80,
+        "amber": 65,
+        "uxerFlipsVsDefault": 2,
+        "suiteFlipsVsDefault": 0,
+        "uxerDistribution": {
+          "green": 1,
+          "amber": 2,
+          "red": 6
+        }
+      },
+      {
+        "id": "lenient_65_50",
+        "green": 65,
+        "amber": 50,
+        "uxerFlipsVsDefault": 1,
+        "suiteFlipsVsDefault": 3,
+        "uxerDistribution": {
+          "green": 3,
+          "amber": 1,
+          "red": 5
+        }
+      },
+      {
+        "id": "leading_85_70",
+        "green": 85,
+        "amber": 70,
+        "uxerFlipsVsDefault": 3,
+        "suiteFlipsVsDefault": 0,
+        "uxerDistribution": {
+          "green": 0,
+          "amber": 3,
+          "red": 6
+        }
+      }
+    ],
+    "uxerMats": [
+      {
+        "id": "u1",
+        "v": 79
+      },
+      {
+        "id": "u2",
+        "v": 42
+      },
+      {
+        "id": "u3",
+        "v": 35
+      },
+      {
+        "id": "u4",
+        "v": 81
+      },
+      {
+        "id": "u5",
+        "v": 57
+      },
+      {
+        "id": "u6",
+        "v": 32
+      },
+      {
+        "id": "u7",
+        "v": 77
+      },
+      {
+        "id": "u8",
+        "v": 42
+      },
+      {
+        "id": "u9",
+        "v": 32
+      }
+    ],
+    "suiteMats": [
+      {
+        "id": "Commerce Suite",
+        "v": 54
+      },
+      {
+        "id": "Analytics Suite",
+        "v": 57
+      },
+      {
+        "id": "Platform Suite",
+        "v": 51
+      }
+    ]
+  }
+}
